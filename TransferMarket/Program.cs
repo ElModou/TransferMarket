@@ -33,7 +33,8 @@ namespace TransferMarket
                 Console.WriteLine("1. Visualizza giocatori");
                 Console.WriteLine("2. Acquista giocatore");
                 Console.WriteLine("3. Visualizza budget");
-                Console.WriteLine("4. Esci");
+                Console.WriteLine("4. Cedi giocatori");
+                Console.WriteLine("5. Esci");
                 Console.WriteLine();
 
                 Console.Write("Seleziona un'opzione: ");
@@ -59,6 +60,12 @@ namespace TransferMarket
                         break;
 
                     case "4":
+                        Console.Clear();
+                        CediGiocatore();
+                        Console.ReadKey();
+                        Console.Clear();
+                        break;
+                    case "5":
                         Console.WriteLine("Uscita dal Transfer Market...");
                         client.Close();
                         break;
@@ -144,6 +151,26 @@ namespace TransferMarket
                 Console.WriteLine("Errore: impossibile collegarsi al server.");
                 return false;
             }
+        }
+        static void CediGiocatore()
+        {
+
+            Console.WriteLine("CEDI GIOCATORE");
+            Console.WriteLine();
+
+            Console.Write("Inserisci il nome del giocatore: ");
+            string nome = Console.ReadLine();
+
+            if (nome == "")
+            {
+                Console.WriteLine("Nome non valido.");
+                return;
+            }
+
+            string risposta = InviaComando("CEDI " + nome);
+
+            Console.WriteLine();
+            Console.WriteLine(risposta);
         }
 
         static string InviaComando(string comando)

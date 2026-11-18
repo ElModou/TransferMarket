@@ -15,9 +15,10 @@ class Program
     {
         CaricaGiocatori();
 
-        TcpListener server = new TcpListener(IPAddress.Any, 5000);
+        TcpListener server = new TcpListener(IPAddress.Any, 5000); //
 
         server.Start();
+        
 
         Console.WriteLine("==============================");
         Console.WriteLine("      TRANSFER MARKET");
@@ -29,7 +30,7 @@ class Program
             Console.WriteLine();
             Console.WriteLine("In attesa di un client...");
 
-            TcpClient client = server.AcceptTcpClient();
+            TcpClient client = server.AcceptTcpClient(); 
 
             Console.WriteLine("Nuovo client connesso!");
 
@@ -193,6 +194,7 @@ class Program
 
         return "ERRORE: giocatore non presente nella tua squadra.";
     }
+    
 }
 
 class Giocatore
