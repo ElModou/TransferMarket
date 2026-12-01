@@ -14,7 +14,7 @@ namespace TransferMarket
 
         static void Main(string[] args)
         {
-            string scelta = "";
+            string scelta = ""; 
 
             if (!ConnettiAlServer())
             {
@@ -22,7 +22,7 @@ namespace TransferMarket
                 return;
             }
 
-            while (scelta != "4")
+            while (scelta != "5")
             {
                 Console.Clear();
 
