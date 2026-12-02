@@ -1,5 +1,4 @@
-﻿
-using System;
+﻿using System;
 using System.IO;
 using System.Text;
 using System.Net.Sockets;
@@ -8,21 +7,24 @@ namespace TransferMarket
 {
     internal class Program
     {
-        static TcpClient client;
-        static StreamWriter writer;
-        static StreamReader reader;
+        // static = esistono una volta sola e le vedono tutti i metodi
+        static TcpClient client;       // il "telefono" (la connessione)
+        static StreamWriter writer;    // la "bocca": per parlare al server
+        static StreamReader reader;    // l'"orecchio": per ascoltare il server
 
         static void Main(string[] args)
         {
             string scelta = "";
 
+            // ! = NON -> "se NON sono riuscito a collegarmi, esco"
             if (!ConnettiAlServer())
             {
                 Console.ReadKey();
                 return;
             }
 
-            while (scelta != "4")
+            // Il menu si ripete finché l'utente non sceglie "Esci" (il 6)
+            while (scelta != "6")
             {
                 Console.Clear();
 
@@ -34,23 +36,25 @@ namespace TransferMarket
                 Console.WriteLine("2. Acquista giocatore");
                 Console.WriteLine("3. Visualizza budget");
                 Console.WriteLine("4. Cedi giocatori");
-                Console.WriteLine("5. Esci");
+                Console.WriteLine("5. Visualizza la tua squadra");
+                Console.WriteLine("6. Esci dal programma");
                 Console.WriteLine();
 
                 Console.Write("Seleziona un'opzione: ");
                 scelta = Console.ReadLine();
 
+                // Lo switch "smista" la scelta verso il metodo giusto
                 switch (scelta)
                 {
                     case "1":
                         Console.Clear();
-                        VisualizzaGiocatori();
+                        VisualizzaGiocatori();   // ha già dentro il "Premi 0", niente ReadKey
                         break;
 
                     case "2":
                         Console.Clear();
                         AcquistaGiocatore();
-                        Console.ReadKey();
+                        Console.ReadKey();       // aspetta un tasto, così si legge la risposta
                         break;
 
                     case "3":
@@ -63,9 +67,14 @@ namespace TransferMarket
                         Console.Clear();
                         CediGiocatore();
                         Console.ReadKey();
-                        Console.Clear();
                         break;
+
                     case "5":
+                        Console.Clear();
+                        VisualizzaTeam();        // ha già dentro il "Premi 0", niente ReadKey
+                        break;
+
+                    case "6":
                         Console.WriteLine("Uscita dal Transfer Market...");
                         client.Close();
                         break;
@@ -90,6 +99,8 @@ namespace TransferMarket
             Console.WriteLine();
             Console.WriteLine("Premi 0 per tornare indietro");
 
+            // ReadKey(true) aspetta un tasto senza mostrarlo; KeyChar = il carattere premuto
+            // Il ciclo è vuoto: resta fermo finché non premi '0'
             while (Console.ReadKey(true).KeyChar != '0')
             {
             }
@@ -109,6 +120,7 @@ namespace TransferMarket
                 return;
             }
 
+            // Lo spazio dopo ACQUISTA serve: "ACQUISTA " + "Rossi" = "ACQUISTA Rossi"
             string risposta = InviaComando("ACQUISTA " + nome);
 
             Console.WriteLine();
@@ -125,36 +137,8 @@ namespace TransferMarket
             Console.WriteLine(risposta);
         }
 
-        static bool ConnettiAlServer()
-        {
-            try
-            {
-                client = new TcpClient();
-
-                client.Connect("127.0.0.1", 5000);
-
-                NetworkStream stream = client.GetStream();
-
-                writer = new StreamWriter(stream, Encoding.UTF8)
-                {
-                    AutoFlush = true
-                };
-
-                reader = new StreamReader(stream, Encoding.UTF8);
-
-                Console.WriteLine("Connessione riuscita!");
-
-                return true;
-            }
-            catch (Exception)
-            {
-                Console.WriteLine("Errore: impossibile collegarsi al server.");
-                return false;
-            }
-        }
         static void CediGiocatore()
         {
-
             Console.WriteLine("CEDI GIOCATORE");
             Console.WriteLine();
 
@@ -173,11 +157,62 @@ namespace TransferMarket
             Console.WriteLine(risposta);
         }
 
+        static void VisualizzaTeam()
+        {
+            Console.WriteLine("LA TUA SQUADRA");
+            Console.WriteLine();
+
+            // La parola "SQUADRA" deve essere IDENTICA a quella controllata nel server
+            string risposta = InviaComando("SQUADRA");
+
+            Console.WriteLine(risposta);
+
+            Console.WriteLine();
+            Console.WriteLine("Premi 0 per tornare indietro");
+
+            while (Console.ReadKey(true).KeyChar != '0')
+            {
+            }
+        }
+
+        static bool ConnettiAlServer()
+        {
+            // try/catch = "rete di sicurezza": se il server è spento non crasha
+            try
+            {
+                client = new TcpClient();
+
+                // 127.0.0.1 = "questo stesso computer"; 5000 = la porta del server
+                client.Connect("127.0.0.1", 5000);
+
+                // Il "tubo" dove viaggiano i messaggi
+                NetworkStream stream = client.GetStream();
+
+                writer = new StreamWriter(stream, Encoding.UTF8)
+                {
+                    // Spedisce SUBITO ogni messaggio: senza, il server potrebbe non riceverlo mai
+                    AutoFlush = true
+                };
+
+                reader = new StreamReader(stream, Encoding.UTF8);
+
+                Console.WriteLine("Connessione riuscita!");
+
+                return true;
+            }
+            catch (Exception)
+            {
+                Console.WriteLine("Errore: impossibile collegarsi al server.");
+                return false;
+            }
+        }
+
+        // Il cuore del client: ogni funzione passa da qui
         static string InviaComando(string comando)
         {
-            writer.WriteLine(comando);
+            writer.WriteLine(comando);    // 1) PARLA: manda il comando al server
 
-            return reader.ReadLine();
+            return reader.ReadLine();     // 2) ASCOLTA: aspetta UNA riga di risposta
         }
     }
 }
